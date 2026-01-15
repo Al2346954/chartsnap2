@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChartSnap — Plain HTML</title>
+  <style>
+    :root{
+      --bg:#070A10;
+      --panel:#111827;
+      --panel2:#0b1220;
+      --border:rgba(148,163,184,.22);
+      --muted:rgba(148,163,184,.65);
+      --text:#e5e7eb;
+      --lime:#D0FF00;
+      --red:#ef4444;
+      --blue:#60a5fa;
+      --yellow:#facc15;
+      --shadow:0 24px 60px rgba(0,0,0,.55);
+      --radius:22px;
+      --radius2:28px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font-family:var(--sans);
+    }
+
+    /* Background glow */
+    .bg-glow{
+      position:fixed; inset:0;
+      pointer-events:none;
+      transition:opacity .7s ease;
+      z-index:0;
+    }
+
+    .wrap{
+      position:relative;
+      z-index:1;
+      max-width:420px;
+      margin:0 auto;
+      padding:16px 16px 56px;
+    }
+
+    /* Top banner */
+    .banner{
+      position:sticky; top:0;
+      z-index:10;
+      background:linear-gradient(90deg, rgba(15,23,42,.95), rgba(2,6,23,.95));
+      border-bottom:2px solid rgba(148,163,184,.18);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 12px 30px rgba(0,0,0,.35);
+    }
+    .banner-inner{
+      max-width:420px;
+      margin:0 auto;
+      padding:12px 16px;
+      display:flex;
+      justify-content:center;
+      gap:10px;
+      font-size:12px;
+      font-weight:800;
+      letter-spacing:.02em;
+    }
+    .banner-pill{
+      display:flex; align-items:center; gap:6px;
+      opacity:.95;
+    }
+    .sep{opacity:.35}
+
+    /* Header */
+    .header{
+      margin-top:16px;
+      margin-bottom:18px;
+    }
+    .header-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-bottom:18px;
+    }
+    .logo{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .logo-mark{
+      width:44px; height:44px;
+      border-radius:18px;
+      background:linear-gradient(135deg, var(--lime), #a8cc00);
+      display:flex; align-items:center; justify-content:center;
+      box-shadow: 0 10px 24px rgba(208,255,0,.12);
+    }
+    .title{
+      line-height:1.05;
+    }
+    .title h1{
+      margin:0;
+      font-size:20px;
+      font-weight:900;
+      letter-spacing:-.02em;
+    }
+    .title p{
+      margin:3px 0 0;
+      font-size:10px;
+      font-weight:800;
+      letter-spacing:.22em;
+      text-transform:uppercase;
+      color:rgba(148,163,184,.6);
+    }
+
+    .icon-btn{
+      width:40px; height:40px;
+      border-radius:999px;
+      border:2px solid rgba(148,163,184,.35);
+      background:rgba(30,41,59,.5);
+      display:flex; align-items:center; justify-content:center;
+      cursor:pointer;
+      transition:.15s ease;
+    }
+    .icon-btn:hover{border-color:rgba(208,255,0,.35); background:rgba(30,41,59,.7)}
+
+    .hero h2{
+      margin:0 0 8px;
+      font-size:34px;
+      font-weight:900;
+      letter-spacing:-.03em;
+      line-height:1.05;
+    }
+    .hero h2 span{color:var(--lime)}
+    .hero p{
+      margin:0;
+      font-size:14px;
+      line-height:1.5;
+      color:rgba(148,163,184,.75);
+    }
+
+    .status{
+      margin-top:14px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:6px 12px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      border:1px solid rgba(208,255,0,.3);
+      background:rgba(208,255,0,.08);
+      color:var(--lime);
+    }
+    .status small{
+      color:rgba(148,163,184,.65);
+      font-family:var(--mono);
+      font-size:12px;
+    }
+
+    /* Tabs */
+    .tabs{
+      margin-top:18px;
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:10px;
+    }
+    .tab{
+      padding:12px 10px;
+      border-radius:18px;
+      border:2px solid rgba(148,163,184,.18);
+      background:rgba(30,41,59,.35);
+      color:rgba(148,163,184,.85);
+      font-size:10px;
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      cursor:pointer;
+      transition:.15s ease;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:6px;
+    }
+    .tab:hover{border-color:rgba(148,163,184,.3); background:rgba(30,41,59,.5)}
+    .tab.active{
+      border-color:var(--lime);
+      background:rgba(208,255,0,.08);
+      color:var(--lime);
+      box-shadow:0 16px 30px rgba(208,255,0,.06);
+    }
+
+    /* Cards */
+    .card{
+      margin-top:18px;
+      border-radius:var(--radius2);
+      border:2px solid rgba(148,163,184,.18);
+      background:linear-gradient(180deg, rgba(30,41,59,.78), rgba(2,6,23,.72));
+      backdrop-filter: blur(16px);
+      box-shadow:var(--shadow);
+      padding:18px;
+    }
+    .card-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:12px;
+    }
+    .card-head h3{
+      margin:0;
+      font-size:11px;
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:.22em;
+      color:rgba(148,163,184,.55);
+    }
+    .card-head p{
+      margin:6px 0 0;
+      font-size:16px;
+      font-weight:800;
+      color:rgba(226,232,240,.88);
+      line-height:1.25;
+    }
+    .divider{
+      height:1px;
+      margin:16px 0;
+      background:linear-gradient(90deg, transparent, rgba(148,163,184,.35), transparent);
+    }
+
+    .list{display:flex; flex-direction:column; gap:10px;}
+    .row-btn{
+      width:100%;
+      text-align:left;
+      border-radius:18px;
+      border:1px solid rgba(148,163,184,.18);
+      background:rgba(30,41,59,.45);
+      padding:14px;
+      cursor:pointer;
+      transition:.15s ease;
+    }
+    .row-btn:hover{
+      border-color:rgba(208,255,0,.35);
+      background:rgba(30,41,59,.6);
+      transform: translateY(-1px);
+    }
+    .row-title{
+      margin:0 0 8px;
+      font-size:14px;
+      font-weight:900;
+      color:rgba(248,250,252,.92);
+    }
+    .row-meta{
+      font-family:var(--mono);
+      font-size:12px;
+      color:rgba(148,163,184,.75);
+      line-height:1.4;
+    }
+    .row-sub{
+      margin-top:6px;
+      font-size:12px;
+      font-weight:800;
+      color:rgba(250,204,21,.9);
+    }
+
+    /* Proof list */
+    .proof-item{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      border-radius:14px;
+      border:1px solid rgba(148,163,184,.18);
+      background:rgba(30,41,59,.45);
+      padding:12px;
+      cursor:pointer;
+      transition:.15s ease;
+    }
+    .proof-item:hover{border-color:rgba(208,255,0,.35); background:rgba(30,41,59,.6)}
+    .proof-left{display:flex; align-items:center; gap:12px; min-width:0; flex:1}
+    .proof-symbol{font-size:18px}
+    .proof-meta{min-width:0}
+    .proof-top{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+    .proof-ticker{font-size:12px; font-weight:900}
+    .proof-time{font-size:10px; color:rgba(148,163,184,.7); font-family:var(--mono)}
+    .proof-warn{font-size:10px; font-weight:900; color:rgba(248,113,113,.9); margin-top:4px}
+    .proof-right{display:flex; align-items:center; gap:10px}
+    .pill{
+      font-size:10px;
+      font-weight:900;
+      padding:5px 8px;
+      border-radius:10px;
+      background:rgba(148,163,184,.12);
+      color:rgba(226,232,240,.85);
+    }
+    .pill.exec{background:rgba(208,255,0,.12); color:var(--lime)}
+    .pill.pass{background:rgba(96,165,250,.12); color:var(--blue)}
+    .pill.untrk{background:rgba(239,68,68,.12); color:rgba(248,113,113,.95)}
+    .outcome{
+      font-family:var(--mono);
+      font-weight:900;
+      font-size:14px;
+    }
+    .outcome.lime{color:var(--lime)}
+    .outcome.red{color:rgba(248,113,113,.95)}
+    .outcome.blue{color:var(--blue)}
+
+    /* Footer note */
+    .footnote{
+      margin-top:18px;
+      text-align:center;
+      font-size:12px;
+      color:rgba(148,163,184,.55);
+      line-height:1.5;
+    }
+    .footnote b{color:var(--lime)}
+
+    /* Modal */
+    .overlay{
+      position:fixed; inset:0;
+      background:rgba(0,0,0,.72);
+      backdrop-filter: blur(10px);
+      z-index:50;
+      display:none;
+      align-items:flex-end;
+      justify-content:center;
+      padding:12px;
+    }
+    .overlay.show{display:flex}
+
+    .modal{
+      width:100%;
+      max-width:420px;
+      border-radius:28px;
+      border:2px solid rgba(148,163,184,.18);
+      background:rgba(15,23,42,.92);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      max-height:90vh;
+      display:flex;
+      flex-direction:column;
+    }
+    .modal-head{
+      padding:12px;
+      border-bottom:2px solid rgba(148,163,184,.14);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .modal-head h4{
+      margin:0;
+      font-size:14px;
+      font-weight:900;
+      text-align:center;
+      flex:1;
+    }
+    .nav-btn{
+      width:36px; height:36px;
+      border-radius:999px;
+      border:2px solid rgba(148,163,184,.28);
+      background:rgba(30,41,59,.55);
+      color:rgba(226,232,240,.9);
+      cursor:pointer;
+      transition:.15s ease;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .nav-btn:hover{border-color:rgba(208,255,0,.35); background:rgba(30,41,59,.75)}
+    .nav-btn.danger:hover{border-color:rgba(239,68,68,.45)}
+    .modal-body{
+      padding:16px;
+      overflow:auto;
+    }
+
+    .crumb{
+      font-size:10px;
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:.22em;
+      color:rgba(148,163,184,.5);
+      margin-bottom:14px;
+    }
+    .bigtitle{
+      margin:0 0 12px;
+      font-size:20px;
+      font-weight:900;
+      letter-spacing:.02em;
+    }
+    .statline{
+      display:flex;
+      flex-wrap:wrap;
+      align-items:baseline;
+      gap:8px;
+      margin-bottom:12px;
+    }
+    .statline .big{
+      font-family:var(--mono);
+      font-weight:900;
+      font-size:22px;
+    }
+    .statline .label{color:rgba(148,163,184,.75)}
+    .statline .dot{opacity:.35}
+
+    .para{
+      margin:0 0 10px;
+      color:rgba(226,232,240,.85);
+      font-size:14px;
+      line-height:1.55;
+    }
+    .smallmono{
+      font-family:var(--mono);
+      font-size:12px;
+      color:rgba(148,163,184,.7);
+    }
+
+    .callout{
+      border-radius:16px;
+      padding:14px;
+      border:2px solid rgba(250,204,21,.55);
+      background:rgba(250,204,21,.08);
+      margin:14px 0;
+    }
+    .callout .top{
+      display:flex;
+      align-items:baseline;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:6px;
+    }
+    .callout .kicker{
+      font-size:10px;
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:.22em;
+      color:rgba(250,204,21,.95);
+    }
+    .callout .value{
+      font-family:var(--mono);
+      font-size:22px;
+      font-weight:900;
+      color:rgba(250,204,21,.95);
+    }
+
+    .rulebox{
+      border-radius:16px;
+      padding:14px;
+      background:rgba(2,6,23,.35);
+      border-left:4px solid var(--lime);
+    }
+    .rulebox .kicker{
+      font-size:10px;
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:.22em;
+      color:rgba(148,163,184,.6);
+      margin-bottom:6px;
+    }
+    .rulebox .text{
+      font-size:14px;
+      font-weight:800;
+      color:rgba(226,232,240,.9);
+      line-height:1.45;
+    }
+
+    /* Toast */
+    .toast{
+      position:fixed;
+      left:50%;
+      bottom:22px;
+      transform:translateX(-50%);
+      z-index:80;
+      display:none;
+    }
+    .toast.show{display:block}
+    .toast-inner{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:12px 14px;
+      border-radius:18px;
+      border:2px solid rgba(148,163,184,.18);
+      background:rgba(15,23,42,.92);
+      box-shadow:var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+    .toast-msg{
+      font-weight:900;
+      color:rgba(226,232,240,.9);
+    }
+    .toast-action{
+      background:transparent;
+      border:none;
+      color:var(--lime);
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      cursor:pointer;
+      font-size:12px;
+    }
+    .toast-action:hover{opacity:.85}
+
+    /* Simple SVG icons */
+    .i{width:18px; height:18px; display:block}
+    .i.small{width:16px; height:16px}
+  </style>
+</head>
+
+<body>
+  <div id="bgGlow" class="bg-glow"></div>
+
+  <!-- Banner -->
+  <div class="banner">
+    <div class="banner-inner">
+      <div class="banner-pill" style="color:var(--lime)">
+        <span>📸</span><span>Capture</span>
+      </div>
+      <span class="sep">⚡</span>
+      <div class="banner-pill" style="color:var(--blue)">
+        <span>📊</span><span>Execute</span>
+      </div>
+      <span class="sep">⚡</span>
+      <div class="banner-pill" style="color:rgba(226,232,240,.85)">
+        <span>🧾</span><span>Verify</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-top">
+        <div class="logo">
+          <div class="logo-mark" title="ChartSnap">
+            <span style="font-size:20px; font-weight:900; color:#070A10;">📷</span>
+          </div>
+          <div class="title">
+            <h1>ChartSnap</h1>
+            <p>Edge Verification</p>
+          </div>
+        </div>
+
+        <button class="icon-btn" id="btnOnboarding" title="How it works">ℹ️</button>
+      </div>
+
+      <div class="hero">
+        <h2>Your trading, <span>explained</span></h2>
+        <p>Screenshot your chart when considering a trade. We match it to your broker executions to show what really works.</p>
+      </div>
+
+      <div class="status">
+        <div id="statusBadge" class="badge">Edge Detected</div>
+        <small id="statusText">342 trades verified</small>
+      </div>
+
+      <div class="tabs" id="tabs"></div>
+    </div>
+
+    <!-- Main Card -->
+    <div id="mainCard" class="card"></div>
+
+    <div class="footnote">
+      <b>R</b> = Risk unit. +0.34R means you make $34 for every $100 risked.
+    </div>
+  </div>
+
+  <!-- Item Modal -->
+  <div id="itemOverlay" class="overlay">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <button class="nav-btn" id="btnPrev" title="Previous">‹</button>
+        <h4 id="modalTitle">Item</h4>
+        <button class="nav-btn" id="btnNext" title="Next">›</button>
+        <button class="nav-btn danger" id="btnCloseItem" title="Close">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Proof Detail Modal -->
+  <div id="proofOverlay" class="overlay">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div style="width:36px"></div>
+        <h4 id="proofTitle">Log</h4>
+        <div style="width:36px"></div>
+        <button class="nav-btn danger" id="btnCloseProof" title="Close">✕</button>
+      </div>
+      <div class="modal-body" id="proofBody"></div>
+    </div>
+  </div>
+
+  <!-- Onboarding Modal -->
+  <div id="onboardOverlay" class="overlay" style="align-items:center;">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div style="width:36px"></div>
+        <h4>How ChartSnap Works</h4>
+        <div style="width:36px"></div>
+        <button class="nav-btn danger" id="btnCloseOnboard" title="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="para"><b>1) Capture consideration</b><br><span style="color:var(--muted)">Screenshot your chart when you're thinking about a trade.</span></p>
+        <p class="para"><b>2) Link to execution</b><br><span style="color:var(--muted)">We match it to your broker data automatically.</span></p>
+        <p class="para"><b>3) Explain the outcome</b><br><span style="color:var(--muted)">See why trades worked or failed with receipts.</span></p>
+        <p class="para"><b>4) One rule for tomorrow</b><br><span style="color:var(--muted)">Follow the single behavioral change that improves your edge.</span></p>
+
+        <button id="btnGotIt" class="nav-btn" style="width:100%; border-radius:18px; height:auto; padding:12px; margin-top:10px; border-color:rgba(208,255,0,.35);">
+          Got it
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast">
+    <div class="toast-inner">
+      <span style="color:var(--lime); font-weight:900;">✓</span>
+      <div class="toast-msg" id="toastMsg">Toast</div>
+      <button class="toast-action" id="toastAction" style="display:none;">Action</button>
+    </div>
+  </div>
+
+  <script>
+    // --- Data (ported from your React component) ---
+    const sections = {
+      works: {
+        title: "What Works",
+        subtitle: "Your repeatable edge — and where you're not taking it",
+        badge: { text: "Edge Detected", color: "lime" },
+        bgShift: "lime",
+        items: [
+          {
+            title: "Trend pullback",
+            metrics: "120 captures • 67 executed (56%) • 53 passed",
+            subMetrics: "You're passing on +12.2R",
+            details: {
+              setup: "Trend pullback",
+              totalCaptures: 120,
+              executed: 67,
+              passed: 53,
+              executionRate: "56%",
+              expectancy: "+0.34R per trade",
+              pWin: "58.2%",
+              wins: 39,
+              losses: 28,
+              avgWinR: "+0.58R",
+              avgLossR: "-0.34R",
+              passedWouldWin: 32,
+              passedWouldLose: 21,
+              missedProfit: "+12.2R",
+              rule: "Trade when 3 of 4 conditions are true: trend aligned, pullback shallow, volume expanding, retest holds"
+            }
+          },
+          {
+            title: "Breakout retest",
+            metrics: "89 captures • 52 executed (58%) • 37 passed",
+            subMetrics: "You're passing on +13.4R",
+            details: {
+              setup: "Breakout retest",
+              totalCaptures: 89,
+              executed: 52,
+              passed: 37,
+              executionRate: "58%",
+              expectancy: "+0.41R per trade",
+              pWin: "71.4%",
+              wins: 37,
+              losses: 15,
+              avgWinR: "+0.62R",
+              avgLossR: "-0.38R",
+              passedWouldWin: 28,
+              passedWouldLose: 9,
+              missedProfit: "+13.4R",
+              rule: "Only enter after retest holds above breakout level"
+            }
+          }
+        ]
+      },
+      bleeds: {
+        title: "What Bleeds",
+        subtitle: "Where you're losing money — and how to stop it",
+        badge: { text: "Leak Found", color: "red" },
+        bgShift: "red",
+        items: [
+          {
+            title: "Failed breakouts",
+            metrics: "-0.62R avg, 14% wins (58 trades)",
+            details: {
+              expectancy: "-0.62R per trade",
+              pWin: "14.3%",
+              avgWin: "$180",
+              avgLoss: "$290",
+              samples: 58,
+              rule: "Skip any breakout that closes back inside the previous range"
+            }
+          },
+          {
+            title: "Re-entry clusters",
+            metrics: "-0.41R avg per trade (58 trades, 18 clusters)",
+            details: {
+              expectancy: "-0.41R per trade",
+              clusters: "18",
+              avgTrades: "3.2 per cluster",
+              totalLoss: "$820",
+              samples: 58,
+              rule: "One screenshot = one trade maximum. To re-enter, take a new screenshot."
+            }
+          }
+        ]
+      },
+      rules: {
+        title: "Rules",
+        subtitle: "Setup-specific conditions backed by your data",
+        badge: { text: "3 Setups", color: "blue" },
+        bgShift: "blue",
+        checklists: [
+          {
+            setupType: "Pullback Trades",
+            conditions: [
+              "Trend aligned",
+              "Pullback shallow (< 50% retrace)",
+              "Volume expanding",
+              "Retest holds key level"
+            ],
+            requirement: "Execute when 3+ conditions met",
+            edge: "+0.34R per trade",
+            winRate: "58% wins",
+            sampleSize: "67 trades"
+          },
+          {
+            setupType: "Breakout Trades",
+            conditions: [
+              "Volume surge (1.5x+ avg)",
+              "Close holds outside range",
+              "Previous resistance becomes support"
+            ],
+            requirement: "Execute when all 3 conditions met",
+            edge: "+0.28R per trade",
+            winRate: "64% wins",
+            sampleSize: "52 trades"
+          },
+          {
+            setupType: "Continuation Trades",
+            conditions: [
+              "HTF trend confirmed",
+              "LTF consolidation tight",
+              "Break of consolidation with volume"
+            ],
+            requirement: "Execute when all 3 conditions met",
+            edge: "+0.19R per trade",
+            winRate: "55% wins",
+            sampleSize: "43 trades"
+          }
+        ]
+      },
+      proof: {
+        title: "Proof",
+        subtitle: "Complete capture log → broker execution history",
+        badge: { text: "342 Logged", color: "lime" },
+        bgShift: "lime",
+        logs: [
+          { id:1, date:"Jan 15", time:"14:32:18", ticker:"BTC/USD", type:"executed", symbol:"✓", outcome:"-4.2%", color:"red", hasCapture:true,
+            captureData:{ price:"$43,240", volume:"High (1.2x avg)", keyLevels:"Above VWAP, below resistance at $43,500",
+              setup:["Trend aligned","Pullback shallow","Volume expanding","Retest failed"],
+              executionTime:"14:32:45", executionPrice:"$43,235", exitTime:"14:58:12", exitPrice:"$43,055", slippage:"-$5", cluster:"Trade 1 of 3 from this capture"
+            }
+          },
+          { id:2, date:"Jan 15", time:"10:11:05", ticker:"ETH/USD", type:"executed", symbol:"✓", outcome:"+11.5%", color:"lime", hasCapture:true,
+            captureData:{ price:"$2,340", volume:"Average (0.9x avg)", keyLevels:"Above VWAP at $2,310, support held at $2,315",
+              setup:["Trend aligned","Break confirmed","Retest held","Volume steady"],
+              executionTime:"10:11:33", executionPrice:"$2,342", exitTime:"11:05:48", exitPrice:"$2,612", slippage:"+$2"
+            }
+          },
+          { id:3, date:"Jan 15", time:"08:05:42", ticker:"EUR/USD", type:"passed", symbol:"○", outcome:"+3.0%", color:"blue", hasCapture:true,
+            captureData:{ price:"1.0845", volume:"Low (0.6x avg)", keyLevels:"At VWAP, resistance at 1.0860",
+              setup:["Trend misaligned","Volume low","Breakout unconfirmed"],
+              wouldHitTime:"09:20:15", wouldHitPrice:"1.0878", reasoning:"Breakout confirmed after volume increased"
+            }
+          },
+          { id:4, date:"Jan 15", time:"07:15:20", ticker:"SPY", type:"untracked", symbol:"⚠", outcome:"-2.8%", color:"red", hasCapture:false },
+        ]
+      }
+    };
+
+    // --- State ---
+    let activeSection = "works";
+    let modalOpen = false;
+    let currentItemIndex = 0;
+    let selectedLog = null;
+
+    // --- DOM ---
+    const bgGlow = document.getElementById("bgGlow");
+    const tabsEl = document.getElementById("tabs");
+    const mainCard = document.getElementById("mainCard");
+    const statusBadge = document.getElementById("statusBadge");
+    const statusText = document.getElementById("statusText");
+
+    const itemOverlay = document.getElementById("itemOverlay");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBody = document.getElementById("modalBody");
+    const btnPrev = document.getElementById("btnPrev");
+    const btnNext = document.getElementById("btnNext");
+    const btnCloseItem = document.getElementById("btnCloseItem");
+
+    const proofOverlay = document.getElementById("proofOverlay");
+    const proofTitle = document.getElementById("proofTitle");
+    const proofBody = document.getElementById("proofBody");
+    const btnCloseProof = document.getElementById("btnCloseProof");
+
+    const onboardOverlay = document.getElementById("onboardOverlay");
+    const btnOnboarding = document.getElementById("btnOnboarding");
+    const btnCloseOnboard = document.getElementById("btnCloseOnboard");
+    const btnGotIt = document.getElementById("btnGotIt");
+
+    const toast = document.getElementById("toast");
+    const toastMsg = document.getElementById("toastMsg");
+    const toastAction = document.getElementById("toastAction");
+
+    // --- Helpers ---
+    function setGlow(sectionKey){
+      const s = sections[sectionKey];
+      const lime = "rgba(208,255,0,0.14)";
+      const red  = "rgba(239,68,68,0.12)";
+      const blue = "rgba(59,130,246,0.12)";
+
+      const main =
+        s.bgShift === "lime" ? lime :
+        s.bgShift === "red" ? red :
+        s.bgShift === "blue" ? blue : lime;
+
+      bgGlow.style.background = `
+        radial-gradient(900px 600px at 10% 0%, ${main}, transparent 60%),
+        radial-gradient(700px 500px at 90% 10%, rgba(59,130,246,0.10), transparent 55%),
+        radial-gradient(800px 600px at 50% 120%, rgba(239,68,68,0.08), transparent 60%)
+      `;
+    }
+
+    function showToast(message, actionText=null, actionFn=null){
+      toastMsg.textContent = message;
+      if(actionText && actionFn){
+        toastAction.style.display = "inline-block";
+        toastAction.textContent = actionText;
+        toastAction.onclick = () => {
+          toast.classList.remove("show");
+          actionFn();
+        };
+      } else {
+        toastAction.style.display = "none";
+      }
+      toast.classList.add("show");
+      setTimeout(()=>toast.classList.remove("show"), 3000);
+    }
+
+    function renderTabs(){
+      const tabs = [
+        { key:"works", label:"Works" },
+        { key:"bleeds", label:"Bleeds" },
+        { key:"rules", label:"Rules" },
+        { key:"proof", label:"Proof" },
+      ];
+
+      tabsEl.innerHTML = "";
+      tabs.forEach(t=>{
+        const btn = document.createElement("button");
+        btn.className = "tab" + (activeSection===t.key ? " active":"");
+        btn.innerHTML = `<div style="font-size:14px">${t.key==="works"?"📈":t.key==="bleeds"?"📉":t.key==="rules"?"☑️":"🧾"}</div>${t.label}`;
+        btn.onclick = () => {
+          activeSection = t.key;
+          render();
+        };
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    function renderStatus(){
+      const s = sections[activeSection];
+      statusBadge.textContent = s.badge.text;
+
+      if(s.badge.color==="lime"){
+        statusBadge.style.borderColor = "rgba(208,255,0,.3)";
+        statusBadge.style.background = "rgba(208,255,0,.08)";
+        statusBadge.style.color = "var(--lime)";
+      } else if(s.badge.color==="red"){
+        statusBadge.style.borderColor = "rgba(239,68,68,.3)";
+        statusBadge.style.background = "rgba(239,68,68,.08)";
+        statusBadge.style.color = "rgba(248,113,113,.95)";
+      } else {
+        statusBadge.style.borderColor = "rgba(96,165,250,.3)";
+        statusBadge.style.background = "rgba(96,165,250,.08)";
+        statusBadge.style.color = "var(--blue)";
+      }
+
+      statusText.textContent = "342 trades verified";
+    }
+
+    function openItemModal(index){
+      modalOpen = true;
+      currentItemIndex = index;
+      itemOverlay.classList.add("show");
+      renderItemModal();
+    }
+    function closeItemModal(){
+      modalOpen = false;
+      itemOverlay.classList.remove("show");
+    }
+
+    function nextItem(){
+      const items = sections[activeSection].items || [];
+      if(!items.length) return;
+      currentItemIndex = (currentItemIndex + 1) % items.length;
+      renderItemModal();
+    }
+    function prevItem(){
+      const items = sections[activeSection].items || [];
+      if(!items.length) return;
+      currentItemIndex = (currentItemIndex - 1 + items.length) % items.length;
+      renderItemModal();
+    }
+
+    function renderItemModal(){
+      const s = sections[activeSection];
+      const items = s.items || [];
+      const item = items[currentItemIndex];
+      if(!item) return;
+
+      modalTitle.textContent = item.title;
+
+      const d = item.details || {};
+      const isWorks = !!d.totalCaptures;
+      const isClusters = !!d.clusters;
+
+      modalBody.innerHTML = `
+        <div class="crumb">${s.title} › ${item.title}</div>
+        <h3 class="bigtitle">${item.title.toUpperCase()}</h3>
+
+        ${
+          isWorks ? `
+            <div class="statline">
+              <div class="big" style="color:var(--lime)">${d.pWin}</div><div class="label">win rate</div>
+              <div class="dot">•</div>
+              <div class="big" style="color:var(--lime)">${d.expectancy}</div><div class="label">per trade</div>
+            </div>
+
+            <p class="para">
+              For every $100 you risk, you make <b style="color:var(--lime)">$${Math.abs(parseFloat(d.expectancy) * 100).toFixed(0)}</b> profit on average.
+            </p>
+            <div class="smallmono">${d.wins} wins (${d.avgWinR} avg) · ${d.losses} losses (${d.avgLossR} avg)</div>
+
+            <div class="divider"></div>
+
+            <p class="para" style="color:var(--muted); font-size:12px">
+              You captured this <b style="color:rgba(226,232,240,.9)">${d.totalCaptures} times</b>,
+              traded it <b style="color:rgba(226,232,240,.9)">${d.executed} times</b> (${d.executionRate}),
+              and passed <b style="color:var(--blue)">${d.passed} times</b>.
+            </p>
+
+            <div class="callout">
+              <div class="top">
+                <div class="kicker">When You Passed</div>
+                <div class="value">${d.missedProfit}</div>
+              </div>
+              <div style="font-size:12px; color:rgba(226,232,240,.85); line-height:1.45">
+                ${d.passedWouldWin} would have won, ${d.passedWouldLose} would have lost. You're passing on positive edge.
+              </div>
+            </div>
+
+            <div class="rulebox">
+              <div class="kicker">Trade Rule</div>
+              <div class="text">${d.rule || "—"}</div>
+            </div>
+          ` : isClusters ? `
+            <div class="statline">
+              <div class="big" style="color:rgba(250,204,21,.95)">${d.clusters}</div><div class="label">clusters</div>
+              <div class="dot">•</div>
+              <div class="big" style="color:rgba(250,204,21,.95)">${d.avgTrades}</div><div class="label">trades per screenshot</div>
+            </div>
+
+            <p class="para">
+              <b style="color:rgba(250,204,21,.95)">You're revenge trading.</b>
+              You lose <b style="color:rgba(248,113,113,.95)">${d.expectancy}</b> per trade.
+              Total damage: <b style="color:rgba(248,113,113,.95)">${d.totalLoss}</b>.
+            </p>
+
+            <div class="divider"></div>
+
+            <div class="rulebox" style="border-left-color: rgba(250,204,21,.95)">
+              <div class="kicker">Avoid Rule</div>
+              <div class="text">${d.rule || "—"}</div>
+            </div>
+          ` : `
+            <div class="statline">
+              <div class="big" style="color:rgba(248,113,113,.95)">${d.pWin}</div><div class="label">win rate</div>
+              <div class="dot">•</div>
+              <div class="big" style="color:rgba(248,113,113,.95)">${d.expectancy}</div><div class="label">per trade</div>
+            </div>
+
+            <p class="para">
+              <b style="color:rgba(248,113,113,.95)">This setup loses money.</b>
+              For every $100 you risk, you lose <b style="color:rgba(248,113,113,.95)">$${Math.abs(parseFloat(d.expectancy) * 100).toFixed(0)}</b> on average.
+            </p>
+
+            <div class="smallmono">Wins: ${d.avgWin} avg · Losses: ${d.avgLoss} avg</div>
+
+            <div class="divider"></div>
+
+            <div class="rulebox" style="border-left-color: rgba(248,113,113,.95)">
+              <div class="kicker">Avoid Rule</div>
+              <div class="text">${d.rule || "—"}</div>
+            </div>
+          `
+        }
+      `;
+    }
+
+    function openProofModal(log){
+      selectedLog = log;
+      proofOverlay.classList.add("show");
+      proofTitle.textContent = log.ticker;
+
+      if(!log.hasCapture){
+        proofBody.innerHTML = `
+          <div style="text-align:center; padding:18px 0;">
+            <div style="font-size:42px">⚠️</div>
+            <div style="font-weight:900; color:rgba(248,113,113,.95); margin-top:8px;">No Capture Logged</div>
+            <p class="para" style="color:var(--muted); font-size:12px; margin-top:10px;">
+              This trade was executed without logging a capture. No market context available.
+            </p>
+            <div class="divider"></div>
+            <div class="pill untrk" style="display:inline-block;">Result: <span class="outcome red">${log.outcome}</span></div>
+          </div>
+        `;
+        return;
+      }
+
+      const cd = log.captureData;
+      const typePill = log.type === "executed" ? "exec" : "pass";
+      const outcomeClass = log.color === "lime" ? "lime" : log.color === "red" ? "red" : "blue";
+
+      proofBody.innerHTML = `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;">
+          <div class="pill ${typePill}">${log.type.toUpperCase()}</div>
+          <div class="outcome ${outcomeClass}" style="font-size:22px;">${log.outcome}</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="para" style="margin-bottom:8px;">
+          <span style="color:var(--muted); font-size:12px;">Price at capture</span><br>
+          <b style="font-family:var(--mono);">${cd.price}</b>
+        </div>
+
+        <div class="para" style="margin-bottom:8px;">
+          <span style="color:var(--muted); font-size:12px;">Volume</span><br>
+          <span style="font-family:var(--mono); color:rgba(148,163,184,.85)">${cd.volume}</span>
+        </div>
+
+        <div class="para" style="margin-bottom:10px;">
+          <span style="color:var(--muted); font-size:12px;">Key level</span><br>
+          <span style="color:rgba(148,163,184,.85)">${cd.keyLevels}</span>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="para" style="margin-bottom:8px;">
+          <span style="color:var(--muted); font-size:12px; font-weight:900; letter-spacing:.18em; text-transform:uppercase;">Setup</span>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:10px;">
+          ${cd.setup.map(x=>`<div style="display:flex; gap:8px; font-size:12px; color:rgba(226,232,240,.85)"><span style="opacity:.35">•</span><span>${x}</span></div>`).join("")}
+        </div>
+
+        ${
+          log.type === "executed" ? `
+            <div class="divider"></div>
+            <div class="para" style="font-size:12px; color:var(--muted);">
+              <b style="color:rgba(226,232,240,.9)">Entry</b><br>
+              <span style="font-family:var(--mono)">${cd.executionTime} @ ${cd.executionPrice}</span>
+            </div>
+            <div class="para" style="font-size:12px; color:var(--muted);">
+              <b style="color:rgba(226,232,240,.9)">Exit</b><br>
+              <span style="font-family:var(--mono)">${cd.exitTime} @ ${cd.exitPrice}</span>
+            </div>
+            ${cd.slippage ? `<div class="smallmono">Slippage: ${cd.slippage}</div>` : ``}
+            ${cd.cluster ? `<div class="callout" style="border-color:rgba(250,204,21,.35)"><div class="kicker">Cluster</div><div style="font-size:12px; color:rgba(226,232,240,.85)">${cd.cluster}</div></div>` : ``}
+          ` : `
+            <div class="divider"></div>
+            <div class="para" style="font-size:12px; color:var(--muted);">
+              <b style="color:rgba(226,232,240,.9)">Would Have</b><br>
+              <span style="font-family:var(--mono)">${cd.wouldHitTime} @ ${cd.wouldHitPrice}</span>
+            </div>
+            <div class="rulebox" style="border-left-color: var(--blue)">
+              <div class="kicker">Why</div>
+              <div class="text">${cd.reasoning}</div>
+            </div>
+          `
+        }
+      `;
+    }
+
+    function closeProofModal(){
+      selectedLog = null;
+      proofOverlay.classList.remove("show");
+    }
+
+    function renderMain(){
+      const s = sections[activeSection];
+
+      // Card header
+      let html = `
+        <div class="card-head">
+          <div>
+            <h3>${s.title}</h3>
+            <p>${s.subtitle}</p>
+          </div>
+        </div>
+        <div class="divider"></div>
+      `;
+
+      if(activeSection === "proof"){
+        html += `<div class="list" style="max-height:420px; overflow:auto;">`;
+        s.logs.forEach(log=>{
+          const pillClass = log.type === "executed" ? "exec" : log.type === "passed" ? "pass" : "untrk";
+          const outcomeClass = log.color === "lime" ? "lime" : log.color === "red" ? "red" : "blue";
+          html += `
+            <div class="proof-item" data-log="${log.id}">
+              <div class="proof-left">
+                <div class="proof-symbol">${log.symbol}</div>
+                <div class="proof-meta">
+                  <div class="proof-top">
+                    <div class="proof-ticker">${log.ticker}</div>
+                    <div class="proof-time">${log.date}</div>
+                    <div class="proof-time">${log.time}</div>
+                  </div>
+                  ${!log.hasCapture ? `<div class="proof-warn">No capture logged</div>` : ``}
+                </div>
+              </div>
+              <div class="proof-right">
+                <div class="pill ${pillClass}">${log.type==="executed"?"EXEC":log.type==="passed"?"PASS":"UNTRK"}</div>
+                <div class="outcome ${outcomeClass}">${log.outcome}</div>
+              </div>
+            </div>
+          `;
+        });
+        html += `</div>
+          <div class="divider"></div>
+          <div style="text-align:center; color:var(--muted); font-size:12px;">
+            Logged details preserved · Screenshots removed to save space
+          </div>
+        `;
+      }
+      else if(activeSection === "rules"){
+        html += `<div style="display:flex; flex-direction:column; gap:14px;">`;
+        s.checklists.forEach(c=>{
+          html += `
+            <div style="background:rgba(2,6,23,.35); border:1px solid rgba(148,163,184,.18); border-radius:18px; padding:14px;">
+              <div style="font-weight:900; text-transform:uppercase; letter-spacing:.02em; margin-bottom:10px;">
+                ${c.setupType}
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+                ${c.conditions.map(cond=>`
+                  <div style="display:flex; gap:10px; align-items:flex-start; color:rgba(226,232,240,.85); font-size:13px;">
+                    <div style="width:14px; height:14px; border-radius:4px; border:2px solid rgba(148,163,184,.35); margin-top:2px;"></div>
+                    <div style="line-height:1.4">${cond}</div>
+                  </div>
+                `).join("")}
+              </div>
+
+              <div class="divider" style="margin:12px 0;"></div>
+
+              <div style="color:var(--lime); font-weight:900; font-size:12px; margin-bottom:8px;">
+                ${c.requirement}
+              </div>
+
+              <div style="display:flex; gap:10px; flex-wrap:wrap; font-size:12px; color:var(--muted);">
+                <div><span style="opacity:.7">Edge:</span> <b style="color:rgba(226,232,240,.9); font-family:var(--mono)">${c.edge}</b></div>
+                <div>${c.winRate}</div>
+                <div>(${c.sampleSize})</div>
+              </div>
+            </div>
+          `;
+        });
+        html += `</div>
+          <div class="divider"></div>
+          <div style="text-align:center; color:var(--muted); font-size:12px;">
+            Checklists built from your winning trades
+          </div>
+        `;
+      }
+      else {
+        html += `<div class="list">`;
+        s.items.forEach((item, idx)=>{
+          html += `
+            <button class="row-btn" data-item="${idx}">
+              <div class="row-title">${item.title}</div>
+              <div class="row-meta">${item.metrics}</div>
+              ${item.subMetrics ? `<div class="row-sub">${item.subMetrics}</div>` : ``}
+            </button>
+          `;
+        });
+        html += `</div>
+          <div class="divider"></div>
+          <div style="text-align:center; color:var(--muted); font-size:12px;">
+            Screenshots mark consideration · Broker data verifies outcomes
+          </div>
+        `;
+      }
+
+      mainCard.innerHTML = html;
+
+      // Wire clicks
+      if(activeSection === "proof"){
+        document.querySelectorAll(".proof-item").forEach(el=>{
+          el.onclick = () => {
+            const id = Number(el.getAttribute("data-log"));
+            const log = sections.proof.logs.find(x=>x.id===id);
+            openProofModal(log);
+          };
+        });
+      } else if(activeSection !== "rules"){
+        document.querySelectorAll("[data-item]").forEach(el=>{
+          el.onclick = () => openItemModal(Number(el.getAttribute("data-item")));
+        });
+      }
+    }
+
+    function render(){
+      renderTabs();
+      renderStatus();
+      setGlow(activeSection);
+      renderMain();
+    }
+
+    // --- Events ---
+    btnCloseItem.onclick = closeItemModal;
+    btnNext.onclick = nextItem;
+    btnPrev.onclick = prevItem;
+
+    itemOverlay.addEventListener("click", (e)=>{
+      if(e.target === itemOverlay) closeItemModal();
+    });
+
+    btnCloseProof.onclick = closeProofModal;
+    proofOverlay.addEventListener("click", (e)=>{
+      if(e.target === proofOverlay) closeProofModal();
+    });
+
+    btnOnboarding.onclick = () => onboardOverlay.classList.add("show");
+    btnCloseOnboard.onclick = () => onboardOverlay.classList.remove("show");
+    btnGotIt.onclick = () => onboardOverlay.classList.remove("show");
+    onboardOverlay.addEventListener("click", (e)=>{
+      if(e.target === onboardOverlay) onboardOverlay.classList.remove("show");
+    });
+
+    // Demo toast: pretend "connect broker"
+    document.addEventListener("keydown", (e)=>{
+      if(e.key === "Escape"){
+        closeItemModal();
+        closeProofModal();
+        onboardOverlay.classList.remove("show");
+      }
+    });
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
